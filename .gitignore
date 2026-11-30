@@ -1,0 +1,27 @@
+# ── Secrets: never commit these ─────────────────────────────
+# Database passwords, JWT secret, live (Neon) address.
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+
+# ── Uploaded patient / doctor files (personal data) ─────────
+backend/uploads/
+
+# ── Dependencies & build output ─────────────────────────────
+node_modules/
+**/node_modules/
+backend/dist/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+coverage/
+
+# ── OS / editor ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log

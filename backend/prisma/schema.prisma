@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  password     String
+  role         Role
+  appointments Appointment[]
+}
+
+model Doctor {
+  id           Int           @id @default(autoincrement())
+  name         String
+  specialty    String
+  bio          String?
+  dateJoined   DateTime?
+  education    String?
+  experience   Int?
+  image        String?
+  appointments Appointment[]
+  requests     AppointmentRequest[]
+}
+
+/// A booking request sent from the public website. Staff call the person back,
+/// then register them as a patient and create the real appointment.
+model AppointmentRequest {
+  id            Int           @id @default(autoincrement())
+  fullName      String
+  phone         String
+  department    String
+  doctorId      Int?
+  doctor        Doctor?       @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  preferredDate DateTime
+  notes         String?
+  status        RequestStatus @default(NEW)
+  createdAt     DateTime      @default(now())
+
+  @@index([status, createdAt])
+}
+
+enum RequestStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+model Appointment {
+  id        Int      @id @default(autoincrement())
+  date      DateTime
+  patientId Int
+  doctorId  Int
+  status    String
+  userId    Int?
+  doctor    Doctor   @relation(fields: [doctorId], references: [id])
+  patient   Patient  @relation(fields: [patientId], references: [id])
+  user      User?    @relation(fields: [userId], references: [id])
+}
+
+model Patient {
+  id                 Int           @id @default(autoincrement())
+  fullName           String
+  fatherOrHusband    String?
+  dateOfBirth        DateTime?
+  age                Int?
+  gender             String
+  cnic               String?       @unique
+  bloodGroup         String?
+  maritalStatus      String?
+  profilePhoto       String?
+  mobileNumber       String        @unique
+  alternateNumber    String?
+  email              String?       @unique
+  address            String?
+  city               String?
+  state              String?
+  country            String?
+  emergencyContact   String?
+  emergencyContactNo String?
+  emergencyRelation  String?
+  chiefComplaint     String?
+  currentSymptoms    String?
+  symptomsSince      DateTime?
+  medicalHistory     String?
+  previousSurgeries  String?
+  currentMedications String?
+  allergies          String?
+  chronicConditions  String?
+  familyHistory      String?
+  insuranceProvider  String?
+  policyNumber       String?       @unique
+  insuranceType      String?
+  billingAddress     String?
+  paymentMethod      String?
+  appointmentDate    DateTime?
+  department         String?
+  visitType          String?
+  referralSource     String?
+  cnicCopy           String?
+  insuranceCard      String?
+  consent            Boolean       @default(false)
+  privacyAgreement   Boolean       @default(false)
+  consentDate        DateTime?
+  guardianSignature  String?
+  medicalReports     String[]
+  prescription       String[]
+  labReports         String[]
+  createdAt          DateTime      @default(now())
+  appointments       Appointment[]
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+  ADMIN
+  DEMO // read-only demo login: can view everything, cannot change anything
+}
+
+enum Status {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
