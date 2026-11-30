@@ -4,8 +4,17 @@ import { randomBytes } from 'crypto';
 import { diskStorage } from 'multer';
 import { extname, join } from 'path';
 
-/** Uploads live in <backend>/uploads, resolved from the process working directory (run the server from backend/). */
-export const UPLOADS_ROOT = join(process.cwd(), 'uploads');
+/**
+ * Where uploaded files are stored.
+ * - Locally: <backend>/uploads (run the server from the backend folder).
+ * - On Vercel the project folder is read-only, so files go to /tmp, which is
+ *   temporary: uploads disappear when the server restarts. Fine for a demo;
+ *   use cloud storage (e.g. Vercel Blob or S3) to keep them permanently.
+ * - UPLOADS_DIR overrides both, e.g. a persistent disk on Render.
+ */
+export const UPLOADS_ROOT =
+  process.env.UPLOADS_DIR ||
+  (process.env.VERCEL ? '/tmp/uploads' : join(process.cwd(), 'uploads'));
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
